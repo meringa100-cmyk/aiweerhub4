@@ -74,6 +74,7 @@ window.__AIWEATHER_RADAR_STEP=(i)=>setRadarFrame(Number(i)||0);
 window.__AIWEATHER_RADAR_PLAY=()=>{
  if(radarPlaybackTimer){stopRadarPlayback();return}
  if(!radarFrames.length)return;
+ if(radarFrameIndex>=radarFrames.length-1)setRadarFrame(0);
  const b=document.getElementById('v54RadarPlay');if(b)b.textContent='Ⅱ Pauze';
  radarPlaybackTimer=setInterval(()=>{if(radarFrameIndex>=radarFrames.length-1){stopRadarPlayback();return}setRadarFrame(radarFrameIndex+1)},650);
 };
