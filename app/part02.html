@@ -57,9 +57,9 @@
 <section class="card wide"><h2>🧠 AI Mission Log</h2><div id="log" class="log"></div></section>
 </div><div class="footer">AI WeerHub V52 • Live weeranalyse, modelvergelijking, bodem-AI en regenradar. KNMI-modeldata wordt via Open-Meteo geleverd; dit is geen rechtstreekse KNMI API-koppeling.</div></main>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const $=id=>document.getElementById(id);let last=null;let currentLocation=null;let learnedStore=JSON.parse(localStorage.getItem('AIWeerHubWeightsV22')||'{}');
+const $=id=>document.getElementById(id);let last=null;let currentLocation=null;let learnedStore={};try{learnedStore=JSON.parse(localStorage.getItem('AIWeerHubWeightsV22')||'{}');if(!learnedStore||typeof learnedStore!=='object'||Array.isArray(learnedStore))learnedStore={};}catch(storageError){console.warn('AI WeerHub: opgeslagen modelvergelijking kon niet worden gelezen; start met lege opslag.',storageError);learnedStore={};}
 function locationKey(lat,lon){return Number(lat).toFixed(3)+','+Number(lon).toFixed(3)}
 function weightsFor(lat,lon){const k=locationKey(lat,lon);return learnedStore[k]||{} }
 function saveWeights(lat,lon,w){learnedStore[locationKey(lat,lon)]=w;localStorage.setItem('AIWeerHubWeightsV22',JSON.stringify(learnedStore));}
