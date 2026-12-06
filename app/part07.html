@@ -307,7 +307,7 @@ async function searchSmartPlace(sourceInput){
   log(msg);
  }finally{if(btn){btn.disabled=false;btn.textContent='📍 Zoek plaats';}}
 }
-document.getElementById('smartSearch')?.addEventListener('click',searchSmartPlace);
+document.getElementById('smartSearch')?.addEventListener('click',()=>searchSmartPlace(document.getElementById('smartCity')));
 document.getElementById('smartCity')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchSmartPlace(e.currentTarget);});
 document.getElementById('v48Search')?.addEventListener('click',()=>searchSmartPlace(document.getElementById('v48City')));
 document.getElementById('v48City')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchSmartPlace(e.currentTarget);});
