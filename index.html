@@ -45,6 +45,7 @@ iframe{display:block;width:100%;height:100%;height:100dvh;border:0;background:#0
    const doc=frame.contentDocument,body=doc.body;
    if(!doc||!body||doc.getElementById('v53Shell'))return;
    doc.getElementById('hideBelowRadar')?.remove();
+   doc.querySelectorAll('header.hidden-after-map').forEach(el=>el.remove());
    doc.querySelectorAll('.hidden-after-map').forEach(el=>el.classList.remove('hidden-after-map'));
    const style=doc.createElement('style');
    style.id='v53TabStyle';
@@ -82,11 +83,11 @@ iframe{display:block;width:100%;height:100%;height:100dvh;border:0;background:#0
     ['ai','🧠 AI & modellen'],
     ['outside','🌱 Buiten & bodem']
    ];
-   const panels={};
+   const panels={},panelEls={};
    defs.forEach(([id,label],i)=>{
     const b=doc.createElement('button');b.type='button';b.className='v53-tab';b.textContent=label;b.dataset.tab=id;b.setAttribute('aria-selected',i===0?'true':'false');nav.appendChild(b);
     const p=doc.createElement('section');p.className='v53-panel'+(i===0?' active':'');p.id='v53-panel-'+id;p.dataset.panel=id;
-    const g=doc.createElement('div');g.className='v53-grid';p.appendChild(g);panels[id]=g;
+    const g=doc.createElement('div');g.className='v53-grid';p.appendChild(g);panels[id]=g;panelEls[id]=p;
    });
    const first=doc.getElementById('smartTop');
    if(first)panels.today.appendChild(first);
@@ -108,7 +109,7 @@ iframe{display:block;width:100%;height:100%;height:100dvh;border:0;background:#0
    }
    const footer=main?.querySelector('.footer');add(footer,panels.ai);
    main?.remove();
-   doc.querySelector('header.hidden-after-map')?.remove();
+   doc.querySelectorAll('header.hidden-after-map').forEach(el=>el.remove());
    const top=doc.getElementById('smartTop');
    const direct=(id,root)=>{let n=doc.getElementById(id);if(!n||!root)return null;while(n.parentElement&&n.parentElement!==root)n=n.parentElement;return n.parentElement===root?n:null};
    const moved=new Set();
@@ -118,7 +119,7 @@ iframe{display:block;width:100%;height:100%;height:100dvh;border:0;background:#0
    const forecastLabel=doc.createElement('div');forecastLabel.className='v53-empty';forecastLabel.textContent='Uurverwachting, meerdaagse verwachting en de belangrijkste weertrends.';panels.forecast.prepend(forecastLabel);
    const outsideLabel=doc.createElement('div');outsideLabel.className='v53-empty';outsideLabel.textContent='Wind, zon, bodem, tuin en praktische buiteninformatie.';panels.outside.prepend(outsideLabel);
    const radarLabel=doc.createElement('div');radarLabel.className='v53-empty';radarLabel.textContent='Live regenradar en interactieve kaart voor de gekozen locatie.';panels.radar.prepend(radarLabel);
-   shell.append(brand,nav,...defs.map(([id])=>doc.getElementById('v53-panel-'+id)));
+   shell.append(brand,nav,...defs.map(([id])=>panelEls[id]));
    body.insertBefore(shell,body.firstChild);
    const activate=id=>{
     nav.querySelectorAll('.v53-tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
