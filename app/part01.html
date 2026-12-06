@@ -52,7 +52,7 @@
 <script>
 (function(){
  const show=function(message){const el=document.getElementById('smartLoadStatus');if(el)el.textContent=message;};
- window.addEventListener('error',function(event){show('🔴 JavaScript-startfout: '+(event.message||'onbekende fout')+(event.lineno?' • regel '+event.lineno:''));});
+ window.addEventListener('error',function(event){const file=event.filename?event.filename.split('/').pop():'inline script';const col=event.colno||'?';const stack=event.error&&event.error.stack?String(event.error.stack).slice(0,260):'';show('🔴 JavaScript-fout: '+(event.message||'onbekend')+' • '+file+' • regel '+(event.lineno||'?')+' • kolom '+col+(stack?' • '+stack:''));console.error('AI WeerHub scriptfout',event.message,event.filename,event.lineno,event.colno,event.error);});
  window.addEventListener('unhandledrejection',function(event){const reason=event.reason;show('🔴 Startfout: '+(reason&&reason.message?reason.message:String(reason)));});
  setTimeout(function(){if(!window.__AIWEATHER_ANALYSIS_STARTED)show('🔴 De analysefunctie is niet gestart. Controleer de JavaScript-foutmelding of herlaad de pagina.');},5000);
 })();
