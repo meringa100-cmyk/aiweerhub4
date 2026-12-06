@@ -49,6 +49,14 @@
       style="padding:11px 15px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;cursor:pointer">📍 Mijn locatie</button>
   </div>
   <div id="smartLoadStatus" role="status" style="margin-top:9px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.18);font-size:13px">⏳ Weerverbinding wordt gestart…</div>
+<script>
+(function(){
+ const show=function(message){const el=document.getElementById('smartLoadStatus');if(el)el.textContent=message;};
+ window.addEventListener('error',function(event){show('🔴 JavaScript-startfout: '+(event.message||'onbekende fout')+(event.lineno?' • regel '+event.lineno:''));});
+ window.addEventListener('unhandledrejection',function(event){const reason=event.reason;show('🔴 Startfout: '+(reason&&reason.message?reason.message:String(reason)));});
+ setTimeout(function(){if(!window.__AIWEATHER_ANALYSIS_STARTED)show('🔴 De analysefunctie is niet gestart. Controleer de JavaScript-foutmelding of herlaad de pagina.');},5000);
+})();
+</script>
   <div style="margin-top:8px">
     <div style="font-size:15px;font-weight:700;opacity:.9">🤖 AI TEMPERATUUR</div>
     <div style="font-size:72px;font-weight:900;line-height:1;margin-top:2px"><span id="smartAiTemp">--</span>°C</div>
