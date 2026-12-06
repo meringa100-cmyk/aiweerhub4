@@ -2,40 +2,134 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI WeerHub Pro V52</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI WeerHub Pro V53</title>
+<meta name="theme-color" content="#071827">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#123b5d">
 <style>
-html,body{margin:0;width:100%;height:100%;background:#07111f;color:#eef4ff;font-family:Arial,sans-serif}
-#loading{height:100%;display:flex;align-items:center;justify-content:center;font-size:20px}
-iframe{display:block;width:100%;height:100%;border:0}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#071827;color:#eef6ff;font-family:Arial,sans-serif}
+body{overflow:hidden}
+#loading{height:100%;display:flex;align-items:center;justify-content:center;font-size:19px;padding:24px;text-align:center}
+iframe{display:block;width:100%;height:100%;height:100dvh;border:0;background:#071827}
 </style>
 </head>
 <body>
-<div id="loading">🌦️ AI WeerHub Pro V52 laden...</div>
+<div id="loading">🌦️ AI WeerHub V53 wordt klaargemaakt...</div>
 <script>
 (async()=>{
  try{
    const parts=[];
    for(let i=1;i<=8;i++){
-     const path='./app/part'+String(i).padStart(2,'0')+'.html?v=52.6';
+     const path='./app/part'+String(i).padStart(2,'0')+'.html?v=53.0';
      const r=await fetch(path,{cache:'no-store'});
      if(!r.ok) throw new Error('App-deel '+i+' kon niet worden geladen (HTTP '+r.status+')');
      const content=await r.text();
      const start=content.trimStart().slice(0,100);
-     if(i===1){if(!/^<!doctype html>/i.test(start)) throw new Error('App-deel 1 mist het verwachte HTML-begindocument: '+start.replace(/\\s+/g,' '));}else if(/^<(?:!doctype|html|head|body)/i.test(start)) throw new Error('App-deel '+i+' kreeg een HTML-foutpagina terug in plaats van app-code: '+start.replace(/\\s+/g,' '));
-     if(i===8&&!content.trimStart().startsWith('if(Number.isFinite(temp))')) throw new Error('App-deel 8 heeft onverwachte inhoud: '+start.replace(/\\s+/g,' '));
+     if(i===1){if(!/^<!doctype html>/i.test(start)) throw new Error('App-deel 1 mist het verwachte HTML-begindocument');}
+     else if(/^<(?:!doctype|html|head|body)/i.test(start)) throw new Error('App-deel '+i+' kreeg een HTML-foutpagina terug');
+     if(i===8&&!content.trimStart().startsWith('if(Number.isFinite(temp))')) throw new Error('App-deel 8 heeft onverwachte inhoud');
      parts.push(content);
    }
    const frame=document.createElement('iframe');
-   frame.title='AI WeerHub Pro';
+   frame.title='AI WeerHub Pro V53';
    frame.allow='geolocation';
+   frame.addEventListener('load',()=>{try{buildV53Tabs(frame)}catch(e){console.error('V53 tabindeling',e)}});
    frame.srcdoc=parts.join('');
    document.body.innerHTML='';
    document.body.appendChild(frame);
  }catch(e){
    document.getElementById('loading').textContent='⚠️ AI WeerHub kon niet laden: '+e.message;
+ }
+ function buildV53Tabs(frame){
+   const doc=frame.contentDocument,body=doc.body;
+   if(!doc||!body||doc.getElementById('v53Shell'))return;
+   doc.getElementById('hideBelowRadar')?.remove();
+   doc.querySelectorAll('.hidden-after-map').forEach(el=>el.classList.remove('hidden-after-map'));
+   const style=doc.createElement('style');
+   style.id='v53TabStyle';
+   style.textContent=`
+    body{background:#071827!important;color:#eef6ff!important;padding:0 0 28px!important}
+    #v53Shell{max-width:1180px;margin:0 auto;padding:12px 14px 30px}
+    .v53-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;margin-bottom:12px;border:1px solid #24445f;border-radius:18px;background:linear-gradient(120deg,#102d46,#164b68);box-shadow:0 8px 26px #0003}
+    .v53-brand-title{font-size:20px;font-weight:850;letter-spacing:-.4px}
+    .v53-brand-sub{font-size:12px;color:#b8cce0;margin-top:3px}
+    .v53-version{font-size:11px;font-weight:800;letter-spacing:.5px;padding:7px 9px;border-radius:999px;background:#0b7895;color:#e5faff;white-space:nowrap}
+    .v53-tabs{position:sticky;top:0;z-index:9999;display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 14px;border:1px solid #25435d;border-radius:16px;background:rgba(7,24,39,.96);backdrop-filter:blur(12px);scrollbar-width:thin}
+    .v53-tab{flex:0 0 auto;border:1px solid #29465f;border-radius:12px;padding:10px 13px;background:#10263b;color:#c7d8e8;font-size:14px;font-weight:750;cursor:pointer;white-space:nowrap}
+    .v53-tab[aria-selected="true"]{background:linear-gradient(135deg,#087eaa,#1767a0);border-color:#45b9e8;color:#fff;box-shadow:0 4px 14px #0284c733}
+    .v53-panel{display:none;min-height:45vh}
+    .v53-panel.active{display:block;animation:v53fade .18s ease-out}
+    @keyframes v53fade{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .v53-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+    .v53-grid>.wide{grid-column:1/-1}
+    .v53-panel section.card{margin:0;min-width:0}
+    #smartTop{max-width:none!important;margin:0 0 12px!important;padding:17px!important;border-radius:20px!important}
+    #v48Controls,#v48Timeline,#topRadar{max-width:none!important;margin:0 0 12px!important}
+    #topRadar .radarbox{height:clamp(300px,58vh,560px)!important;min-height:300px!important}
+    .v53-empty{padding:16px;border:1px dashed #31516c;border-radius:14px;color:#9eb4c9}
+    .v53-panel .footer{margin-top:14px}
+    @media(max-width:700px){#v53Shell{padding:8px 9px 24px}.v53-brand{padding:10px 12px}.v53-brand-title{font-size:18px}.v53-tabs{margin-bottom:10px;padding:6px}.v53-tab{padding:10px 11px;font-size:13px}.v53-grid{grid-template-columns:minmax(0,1fr);gap:10px}.v53-grid>.wide{grid-column:auto}#smartTop{padding:14px!important}#topRadar .radarbox{height:52vh!important;min-height:280px!important}}
+   `;
+   doc.head.appendChild(style);
+   const shell=doc.createElement('div');shell.id='v53Shell';
+   const brand=doc.createElement('div');brand.className='v53-brand';brand.innerHTML='<div><div class="v53-brand-title">🌦️ AI WeerHub</div><div class="v53-brand-sub">Jouw weer, overzichtelijk bij elkaar</div></div><div class="v53-version">PRO · V53</div>';
+   const nav=doc.createElement('nav');nav.className='v53-tabs';nav.setAttribute('aria-label','WeerHub onderdelen');
+   const defs=[
+    ['today','☀️ Vandaag'],
+    ['forecast','🗓️ Verwachting'],
+    ['radar','🛰️ Radar & kaart'],
+    ['ai','🧠 AI & modellen'],
+    ['outside','🌱 Buiten & bodem']
+   ];
+   const panels={};
+   defs.forEach(([id,label],i)=>{
+    const b=doc.createElement('button');b.type='button';b.className='v53-tab';b.textContent=label;b.dataset.tab=id;b.setAttribute('aria-selected',i===0?'true':'false');nav.appendChild(b);
+    const p=doc.createElement('section');p.className='v53-panel'+(i===0?' active':'');p.id='v53-panel-'+id;p.dataset.panel=id;
+    const g=doc.createElement('div');g.className='v53-grid';p.appendChild(g);panels[id]=g;
+   });
+   const first=doc.getElementById('smartTop');
+   if(first)panels.today.appendChild(first);
+   const add=(node,target)=>{if(node&&target)target.appendChild(node)};
+   add(doc.getElementById('v48Controls'),panels.forecast);
+   add(doc.getElementById('v48Timeline'),panels.forecast);
+   add(doc.getElementById('topRadar'),panels.radar);
+   const main=doc.querySelector('main');
+   const grid=main?.querySelector('.grid');
+   if(grid){
+    const cards=[...grid.querySelectorAll(':scope > section')];
+    cards.forEach(card=>{
+     const h=(card.querySelector('h2')?.textContent||'').toLowerCase();
+     if(/24-uurs|7-daagse|wind & regen per uur/.test(h))add(card,panels.forecast);
+     else if(/bronstatus|modelvergelijking|ai conclusie|ai in gewone mensentaal|mission log/.test(h))add(card,panels.ai);
+     else if(/bodemtemperatuur|bodemvorst|windcentrum|zon & uv|onweer|taximaat|tuincoach|zonnepanelen|waarschuwingen/.test(h))add(card,panels.outside);
+     else add(card,panels.ai);
+    });
+   }
+   const footer=main?.querySelector('.footer');add(footer,panels.ai);
+   main?.remove();
+   doc.querySelector('header.hidden-after-map')?.remove();
+   const top=doc.getElementById('smartTop');
+   const direct=(id,root)=>{let n=doc.getElementById(id);if(!n||!root)return null;while(n.parentElement&&n.parentElement!==root)n=n.parentElement;return n.parentElement===root?n:null};
+   const moved=new Set();
+   ['smartAIReason','smartAdvanced','smartMustKnow','smartWeatherAlert'].forEach(id=>{const n=direct(id,top);if(n&&!moved.has(n)){moved.add(n);panels.ai.appendChild(n)}});
+   ['smartSoil0','driverMode','driverPanel'].forEach(id=>{const n=direct(id,top);if(n&&!moved.has(n)){moved.add(n);panels.outside.appendChild(n)}});
+   const insightLabel=doc.createElement('div');insightLabel.className='v53-empty';insightLabel.textContent='Hier vind je de AI-uitleg, slimme signalen en de modelvergelijkingen.';panels.ai.prepend(insightLabel);
+   const forecastLabel=doc.createElement('div');forecastLabel.className='v53-empty';forecastLabel.textContent='Uurverwachting, meerdaagse verwachting en de belangrijkste weertrends.';panels.forecast.prepend(forecastLabel);
+   const outsideLabel=doc.createElement('div');outsideLabel.className='v53-empty';outsideLabel.textContent='Wind, zon, bodem, tuin en praktische buiteninformatie.';panels.outside.prepend(outsideLabel);
+   const radarLabel=doc.createElement('div');radarLabel.className='v53-empty';radarLabel.textContent='Live regenradar en interactieve kaart voor de gekozen locatie.';panels.radar.prepend(radarLabel);
+   shell.append(brand,nav,...defs.map(([id])=>doc.getElementById('v53-panel-'+id)));
+   body.insertBefore(shell,body.firstChild);
+   const activate=id=>{
+    nav.querySelectorAll('.v53-tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id?'true':'false'));
+    shell.querySelectorAll('.v53-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===id));
+    try{frame.contentWindow.sessionStorage.setItem('v53-active-tab',id)}catch(e){}
+    if(id==='radar'&&typeof frame.contentWindow.radar==='function'&&frame.contentWindow.currentLocation){const l=frame.contentWindow.currentLocation;frame.contentWindow.radar(l.latitude,l.longitude)}
+   };
+   nav.addEventListener('click',e=>{const b=e.target.closest('.v53-tab');if(b)activate(b.dataset.tab)});
+   let saved='today';try{saved=frame.contentWindow.sessionStorage.getItem('v53-active-tab')||'today'}catch(e){}
+   activate(defs.some(x=>x[0]===saved)?saved:'today');
+   doc.documentElement.style.scrollBehavior='smooth';
  }
 })();
 if('serviceWorker' in navigator){
