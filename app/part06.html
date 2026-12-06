@@ -5,18 +5,18 @@
  const dryScore=Math.max(0,Math.min(100,Math.round(100-(rh-35)*1.05-(Math.max(...rains,0))*0.55-wind*0.15-(rainNow>0?20:0))));
  const dryText=dryScore>=75?'🟢 Goed droogweer':dryScore>=50?'🟡 Redelijk droogweer':'🔴 Slecht droogweer';
  const dryHint=dryScore>=75?'Wasgoed kan buiten redelijk goed drogen.':dryScore>=50?'Drogen kan, maar het gaat langzaam.':'Buiten drogen wordt waarschijnlijk lastig.';
- $('smartDry').textContent=`${dryText} (${dryScore}/100). ${dryHint}`;
+ if($('smartDry'))$('smartDry').textContent=`${dryText} (${dryScore}/100). ${dryHint}`;
  const dewGap=t-dew; const dewText=dewGap<2?'Vochtige lucht: kans op dauw of een klamme nacht.':dewGap<5?'Luchtvochtigheid relatief hoog.':'Droge lucht ten opzichte van de temperatuur.';
- $('smartDew').textContent=`${dew.toFixed(1)}°C. ${dewText}`;
+ if($('smartDew'))$('smartDew').textContent=`${dew.toFixed(1)}°C. ${dewText}`;
  let best=-1,bestScore=-Infinity;
  for(let i=0;i<times.length;i++){
    const rr=Number(rains[i]??100),ww=Number(winds[i]??99),tt=Number(temps[i]??t),cc=Number(codes[i]??0);
    const score=(100-rr)*0.65+Math.max(0,40-ww)*0.55-Math.abs(tt-18)*1.2-(cc>=95?35:0);
    if(score>bestScore){bestScore=score;best=i;}
  }
- if(best>=0){const dt=new Date(times[best]);const label=dt.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});$('smartWindow').textContent=`Rond ${label}: ${Math.round(rains[best]??0)}% regen, ${Math.round(temps[best]??t)}°C en ${Math.round(winds[best]??wind)} km/u wind.`;}else $('smartWindow').textContent='Geen betrouwbaar buitenmoment berekend.';
+ if(best>=0){const dt=new Date(times[best]);const label=dt.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});if($('smartWindow'))$('smartWindow').textContent=`Rond ${label}: ${Math.round(rains[best]??0)}% regen, ${Math.round(temps[best]??t)}°C en ${Math.round(winds[best]??wind)} km/u wind.`;}else if($('smartWindow'))$('smartWindow').textContent='Geen betrouwbaar buitenmoment berekend.';
  const end=Number(temps.at(-1)); const delta=Number.isFinite(end)?end-t:NaN;
- $('smartDelta').textContent=Number.isFinite(delta)?`${delta>=0?'+':''}${delta.toFixed(1)}°C over ongeveer 6 uur.`:'Trend niet beschikbaar.';
+ if($('smartDelta'))$('smartDelta').textContent=Number.isFinite(delta)?`${delta>=0?'+':''}${delta.toFixed(1)}°C over ongeveer 6 uur.`:'Trend niet beschikbaar.';
 }
 
 

@@ -16,7 +16,7 @@
   <input id="v48City" value="Emmen" placeholder="📍 Zoek plaats..." style="flex:1;min-width:180px;padding:11px;border:0;border-radius:10px;font-size:15px">
   <button id="v48Search" style="padding:11px 14px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:700;cursor:pointer">📍 Zoek locatie</button>
   <button id="v48Now" style="padding:11px 14px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer">🔄 Nu verversen</button>
-  <span id="v48Status" style="font-size:12px;color:#a9bbcf">V51 • 12-daagse verwachting + 12-uurs trendgrafiek</span>
+  <span id="v48Status" style="font-size:12px;color:#a9bbcf">V52 • Stabilisatie + 12-daagse verwachting + 12-uurs trendgrafiek</span>
 </section>
 
 <section id="v48Timeline" style="max-width:1100px;margin:0 auto 18px;padding:16px;border-radius:18px;background:#132238;box-shadow:0 5px 20px rgba(0,0,0,.18)">
@@ -34,7 +34,7 @@
 <section class="card"><h2>🤖 AI conclusie</h2><p id="summary">Nog geen analyse.</p><div class="bar"><i id="confbar"></i></div><p id="advice"></p></section>
 <section class="card"><h2>📡 Bronstatus</h2><table id="sources"><tr><th>Model</th><th>Status</th><th>Levering</th></tr><tr><td>Open-Meteo basis</td><td id="om">⏳</td><td>Live basis</td></tr><tr><td>KNMI HARMONIE AROME NL</td><td id="harmonie">⏳</td><td>2 km-model via Open-Meteo</td></tr><tr><td>ECMWF IFS HRES</td><td id="ecmwf">⏳</td><td>9 km-model via Open-Meteo</td></tr><tr><td>DWD ICON EU</td><td id="icon">⏳</td><td>Model via Open-Meteo</td></tr><tr><td>NCEP GFS</td><td id="gfs">⏳</td><td>Model via Open-Meteo</td></tr><tr><td>ECMWF AIFS</td><td id="aifs">⏳</td><td>AI-weermodel via Open-Meteo</td></tr></table></section>
 <section class="card wide"><h2>🧠 Live modelvergelijking</h2><p class="muted">De AI kijkt naar dezelfde locatie en hetzelfde tijdstip en vergelijkt temperatuur, neerslagkans en wind.</p><div id="models" class="models"></div><div id="spread" class="spread">⏳ Modelspreiding wordt berekend...</div></section>
-<section class="card wide"><h2>🧠 Zelflerende modelgewichten</h2><p class="muted">De Hub vergelijkt recente voorspellingen van de modellen met historische weerdata en gebruikt de foutmarge om de gewichten aan te passen. Dit is transparante statistische kalibratie, geen getraind neuraal netwerk.</p><div id="learning" class="models"><div class="mini">⏳ Historische modelprestatie laden...</div></div><div id="learningNote" class="spread">Nog geen kalibratie uitgevoerd.</div></section>
+<section class="card wide"><h2>🧠 Historische modelvergelijking</h2><p class="muted">De Hub vergelijkt eerdere modelruns met een historische ECMWF IFS-referentie. Dit is een relatieve vergelijking tussen modelverwachtingen, geen controle met onafhankelijke waarnemingen en dus geen bewezen nauwkeurigheidsscore.</p><div id="learning" class="models"><div class="mini">⏳ Historische modelprestatie laden...</div></div><div id="learningNote" class="spread">Nog geen kalibratie uitgevoerd.</div></section>
 
 <section class="card wide"><h2>🌱 Bodemtemperatuur</h2>
 <div id="soilTemp" class="notice">Bodemtemperatuur laden...</div>
@@ -55,11 +55,11 @@
 <section class="card wide"><h2>💨🌧️ Wind & regen per uur</h2><p class="muted">Een snelle visuele blik op de komende 12 uur. Hoogte = windsnelheid, balk = regenkans.</p><div id="timeline" class="timeline"></div><div class="legendmini"><span>💨 wind</span><span>🌧️ regenkans</span><span>💨💨 hoogste balk = sterkste wind</span></div></section>
 <section class="card"><h2>🚕 TaxiMaat</h2><p id="taxi">Analyse volgt...</p></section><section class="card"><h2>🌱 Tuincoach</h2><p id="garden">Analyse volgt...</p></section><section class="card"><h2>☀️ Zonnepanelen</h2><p id="solar">Analyse volgt...</p></section><section class="card"><h2>⚠️ Waarschuwingen</h2><p id="alerts">Geen analyse.</p></section>
 <section class="card wide"><h2>🧠 AI Mission Log</h2><div id="log" class="log"></div></section>
-</div><div class="footer">V43 • Bodemtemperatuur + 48-uurs bodemverwachting + slimme buienanalyse + radar direct onder het actuele weer • Live actuele waarde + AI-modelwaarde • Eén locatiepakket voor alle aangesloten systemen • Transparante modelvergelijking • V43 bodemtemperatuur + 48-uurs trend + buienvenster/omslaganalyse • KNMI-modeldata wordt via Open-Meteo geleverd; dit is geen rechtstreekse KNMI API-koppeling.</div></main>
+</div><div class="footer">AI WeerHub V52 • Live weeranalyse, modelvergelijking, bodem-AI en regenradar. KNMI-modeldata wordt via Open-Meteo geleverd; dit is geen rechtstreekse KNMI API-koppeling.</div></main>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<!-- Leaflet tijdelijk uitgeschakeld tijdens diagnose; radar wordt overgeslagen als de bibliotheek ontbreekt. -->
 <script>
-const $=id=>document.getElementById(id);let last=null;let currentLocation=null;let learnedStore=JSON.parse(localStorage.getItem('AIWeerHubWeightsV22')||'{}');
+const $=id=>document.getElementById(id);let last=null;let currentLocation=null;let learnedStore={};try{learnedStore=JSON.parse(localStorage.getItem('AIWeerHubWeightsV22')||'{}');if(!learnedStore||typeof learnedStore!=='object'||Array.isArray(learnedStore))learnedStore={};}catch(storageError){console.warn('AI WeerHub: opgeslagen modelvergelijking kon niet worden gelezen; start met lege opslag.',storageError);learnedStore={};}
 function locationKey(lat,lon){return Number(lat).toFixed(3)+','+Number(lon).toFixed(3)}
 function weightsFor(lat,lon){const k=locationKey(lat,lon);return learnedStore[k]||{} }
 function saveWeights(lat,lon,w){learnedStore[locationKey(lat,lon)]=w;localStorage.setItem('AIWeerHubWeightsV22',JSON.stringify(learnedStore));}
@@ -81,7 +81,7 @@ async function geocode(place){
   if(!d.results?.length)throw Error('Plaats niet gevonden: '+q);
   return d.results[0]
 }
-async function baseWeather(lat,lon,timezone){const tz=encodeURIComponent(timezone||'auto');const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,visibility&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,cloud_cover,cape,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_temperature_18cm,soil_temperature_54cm,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm&daily=sunrise,sunset,sunshine_duration,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&forecast_days=12&timezone='+tz;const r=await fetch(url+'&_ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Open-Meteo '+r.status);return r.json()}
+async function baseWeather(lat,lon,timezone){const tz=encodeURIComponent(timezone||'auto');const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,surface_pressure,visibility&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,cloud_cover,cape,visibility,soil_temperature_0cm,soil_temperature_6cm,soil_temperature_18cm,soil_temperature_54cm,soil_moisture_0_to_1cm,soil_moisture_1_to_3cm,soil_moisture_3_to_9cm,soil_moisture_9_to_27cm,soil_moisture_27_to_81cm&daily=sunrise,sunset,sunshine_duration,uv_index_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&forecast_days=12&timezone='+tz;const r=await fetch(url+'&_ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Open-Meteo '+r.status);const d=await r.json();if(d.current?.time)window.__AIWEATHER_REFERENCE_TIME=d.current.time;return d}
 const modelDefs={
  'KNMI HARMONIE AROME NL':{id:'harmonie',model:'knmi_harmonie_arome_netherlands',role:'2 km NL'},
  'ECMWF IFS HRES':{id:'ecmwf',model:'ecmwf_ifs025',role:'9 km'},
