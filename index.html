@@ -19,9 +19,14 @@ iframe{display:block;width:100%;height:100%;border:0}
  try{
    const parts=[];
    for(let i=1;i<=8;i++){
-     const r=await fetch('./app/part'+String(i).padStart(2,'0')+'.html?v=52.4',{cache:'no-store'});
-     if(!r.ok) throw new Error('App-deel '+i+' kon niet worden geladen');
-     parts.push(await r.text());
+     const path='./app/part'+String(i).padStart(2,'0')+'.html?v=52.5';
+     const r=await fetch(path,{cache:'no-store'});
+     if(!r.ok) throw new Error('App-deel '+i+' kon niet worden geladen (HTTP '+r.status+')');
+     const content=await r.text();
+     const start=content.trimStart().slice(0,100);
+     if(/^<(?:!doctype|html|head|body)/i.test(start)) throw new Error('App-deel '+i+' kreeg een HTML-foutpagina terug in plaats van app-code: '+start.replace(/\\s+/g,' '));
+     if(i===8&&!content.trimStart().startsWith('if(Number.isFinite(temp))')) throw new Error('App-deel 8 heeft onverwachte inhoud: '+start.replace(/\\s+/g,' '));
+     parts.push(content);
    }
    const frame=document.createElement('iframe');
    frame.title='AI WeerHub Pro';
